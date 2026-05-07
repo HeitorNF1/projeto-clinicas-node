@@ -1,36 +1,82 @@
-import type { FastifyRequest , FastifyReply} from "fastify";
+import type { FastifyRequest, FastifyReply } from "fastify";
+
 import UserService from "./UserService.js";
 
+import {
+    createUserSchema,
+    deleteUserSchema
+} from "./UserSchemas.js";
 
-class UserController{
-    async getAllUsers(reply: FastifyReply){
-        const userService = new UserService()
+class UserController {
 
-        const users = await userService.getAllUsers()
+    private userService = new UserService()
 
-        reply.send(users)
+    async getAllUsers(
+        request: FastifyRequest,
+        reply: FastifyReply
+    ) {
 
+        try {
 
+            const users = await this.userService.getAllUsers()
+
+            return reply.send(users)
+
+        } catch (error) {
+
+            return reply.status(500).send({
+                error: "Erro ao buscar usuários"
+            })
+
+        }
     }
 
-    async createUser(request:FastifyRequest, reply:FastifyReply){
-        const {name, email, senha} = request.body as {name:string, email:string, senha:string}
+    async createUser(
+        request: FastifyRequest,
+        reply: FastifyReply
+    ) {
 
-        const userService = new UserService()
+        try {
 
-        const newUser = await userService.createUser({name,email,senha})
+            const validatedData = createUserSchema.parse(request.body)
 
-        reply.send(newUser)
+            const newUser = await this.userService.createUser(validatedData)
+
+            return reply.status(201).send(newUser)
+
+        } catch (error) {
+
+            return reply.status(500).send({
+                error: error instanceof Error
+                    ? error.message
+                    : "Erro ao criar usuário"
+            })
+
+        }
     }
 
-    async deleteUser(request:FastifyRequest, reply:FastifyReply){
-        const {id} = request.query as {id:string}
+    async deleteUser(
+        request: FastifyRequest,
+        reply: FastifyReply
+    ) {
 
-        const userService = new UserService();
+        try {
 
-        const deleteUser = await userService.deleteUser({id});
+            const validatedQuery = deleteUserSchema.parse(request.query)
 
-        reply.send(deleteUser);
+            const deletedUser = await this.userService.deleteUser(validatedQuery)
+
+            return reply.send(deletedUser)
+
+        } catch (error) {
+
+            return reply.status(500).send({
+                error: error instanceof Error
+                    ? error.message
+                    : "Erro ao deletar usuário"
+            })
+
+        }
     }
 }
 

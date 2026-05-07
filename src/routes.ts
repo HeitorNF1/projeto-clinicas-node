@@ -3,7 +3,7 @@ import UserController from "./modules/user/UserController.js";
 export async function routes(fastify:FastifyInstance, options:FastifyPluginOptions){
 
     fastify.get("/users", async(request: FastifyRequest, reply: FastifyReply)=>{
-        return new UserController().getAllUsers(reply)
+        return new UserController().getAllUsers(request,reply)
     })
 
     fastify.post("/user", async (request:FastifyRequest, reply:FastifyReply)=>{

@@ -1,44 +1,44 @@
-import prismaClient from "../../prisma/index.js";
+import UserRepository from "./UserRepository.js";
+import bcrypt from "bcrypt";
 
-interface CreateUser{
-    name:string
-    email:string
-    senha:string
+interface CreateUser {
+    name: string
+    email: string
+    senha: string
 }
-class UserService{
 
-    async getAllUsers(){
-        const users = await prismaClient.user.findMany()
+class UserService {
 
-        return users
+    private userRepository = new UserRepository()
+
+    async getAllUsers() {
+        return this.userRepository.findAllUsers()
     }
 
-    async createUser({name, email ,senha}: CreateUser){
+    async createUser({ name, email, senha }: CreateUser) {
 
-        const newUser = await prismaClient.user.create({
-            "data":{
-            name,
-            email,
-            senha
-        }})
+    const hashedPassword = await bcrypt.hash(senha, 10)
 
-        return newUser
-    }
+    return this.userRepository.createUser({
+        name,
+        email,
+        senha: hashedPassword
+    })
+}
 
-    async deleteUser({id}:{id:string}){
-        const findUser = await prismaClient.user.findFirst({
-            where:{
-                id:id
-            }
-        })
+    async deleteUser({ id }: { id: string }) {
 
-        if (!findUser){
-            return new Error("Cliente nao encontrado")
+        const findUser = await this.userRepository.findUserById(id)
+
+        if (!findUser) {
+            throw new Error("Cliente nao encontrado")
         }
 
-        await prismaClient.user.delete({where:{id:findUser.id}})
+        await this.userRepository.deleteUser(id)
 
-        return {message:"usuario deletado"}
+        return {
+            message: "usuario deletado"
+        }
     }
 }
 
