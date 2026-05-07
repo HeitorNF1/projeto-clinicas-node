@@ -9,7 +9,9 @@ interface CreateUser {
 
 class UserService {
 
-    private userRepository = new UserRepository()
+    constructor(
+        private userRepository: UserRepository = new UserRepository()
+    ) {}
 
     async getAllUsers() {
 

@@ -9,7 +9,9 @@ import {
 
 class UserController {
 
-    private userService = new UserService()
+    constructor(
+        private userService: UserService = new UserService()
+    ) {}
 
     async getAllUsers(
         request: FastifyRequest,
