@@ -12,19 +12,32 @@ class UserService {
     private userRepository = new UserRepository()
 
     async getAllUsers() {
-        return this.userRepository.findAllUsers()
+
+        const users = await this.userRepository.findAllUsers()
+
+        return users.map(user => ({
+            id: user.id,
+            name: user.name,
+            email: user.email
+        }))
     }
 
     async createUser({ name, email, senha }: CreateUser) {
 
-    const hashedPassword = await bcrypt.hash(senha, 10)
+        const hashedPassword = await bcrypt.hash(senha, 10)
 
-    return this.userRepository.createUser({
-        name,
-        email,
-        senha: hashedPassword
-    })
-}
+        const newUser = await this.userRepository.createUser({
+            name,
+            email,
+            senha: hashedPassword
+        })
+
+        return {
+            id: newUser.id,
+            name: newUser.name,
+            email: newUser.email
+        }
+    }
 
     async deleteUser({ id }: { id: string }) {
 
